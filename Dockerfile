@@ -4,7 +4,7 @@ WORKDIR /app
 RUN useradd --uid 10001 --create-home sahay && mkdir /data && chown sahay:sahay /data
 COPY requirements.txt ./
 RUN pip install --no-cache-dir -r requirements.txt
-COPY --chown=sahay:sahay engine.py agents.py server.py alembic.ini ./
+COPY --chown=sahay:sahay engine.py server.py alembic.ini ./
 COPY --chown=sahay:sahay sahay ./sahay
 COPY --chown=sahay:sahay alembic ./alembic
 COPY --chown=sahay:sahay content ./content

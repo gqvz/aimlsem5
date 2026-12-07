@@ -1,0 +1,15 @@
+# Run the backend directly on Kratos, reachable from the LAN on 0.0.0.0:8000.
+# Host networking lets it reach the local Ollama, which only listens on 127.0.0.1:11434.
+#   docker compose -f compose.yaml -f compose.kratos-host.yaml up -d --build
+services:
+  backend:
+    network_mode: host
+    ports: !reset []
+    extra_hosts: !reset []
+    environment:
+      SAHAY_HOST: 0.0.0.0
+      SAHAY_PORT: "8000"
+      LLM_API_URL: http://127.0.0.1:11434/v1/chat/completions
+      LLM_MODEL: gemma3:12b
+      LLM_API_KEY: ""
+      LLM_TIMEOUT: "120"

@@ -28,6 +28,7 @@ from sahay.domain.content import (
     choose_card,
     fallback_response,
     india_guidance,
+    india_topics,
     is_financial,
 )
 from sahay.domain.guard.config import judge_client
@@ -137,13 +138,17 @@ def route(c: Ctx) -> None:
     c.action = requested if requested in ("activities", "brief") else choose_action(c.english, requested)
     if requested is None and any(x in c.english.lower() for x in ("play a game", "distraction", "activity plan", "something to do")):
         c.action = "activities"
+    if c.model_action == "brief" and requested != "brief":
+        c.model_action = None  # a visit brief is only ever written on the patient's explicit request
     if c.model_action and requested is None:
         c.action = c.model_action
         c.step("Supervisor", "delegate", c.action, "llm")
     else:
         c.step("Supervisor", "delegate", c.action, "llm" if c.model_action else "fallback")
-    if requested is None and c.action == "reflect" and is_financial(c.english):
+    if requested is None and c.action in ("reflect", "coping") and is_financial(c.english):
         c.action = "info"  # cost worries get the curated scheme card, whatever tool the model picked
+    elif requested is None and c.action == "coping" and india_topics(c.english):
+        c.action = "reflect"  # family, faith, travel and observance worries want listening, not a grounding script
 
 
 def activity_plan(c: Ctx) -> tuple[str, str]:

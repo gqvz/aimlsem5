@@ -112,3 +112,15 @@ def test_india_guidance_reaches_the_support_prompt_and_offline_checkin_is_curate
     assert seen and "never advise whether to fast" in seen[0].lower()
     offline = run({"text": text, "language": "hi"}, ModelClient(url="", model="", key=""))
     assert offline["mode"] == "demo" and "व्रत" in offline["text"]
+
+
+def test_model_cannot_write_a_visit_brief_unprompted():
+    text = "Navratri starts tomorrow and I want to keep the fast"
+    result = run({"text": text, "language": "en"}, Scripted(understand={"english": text, "risk": "ordinary", "action": "brief"}))
+    assert result["action"] != "brief" and "visit_brief" not in result
+
+
+def test_indian_context_worry_is_listened_to_not_given_a_grounding_script():
+    text = "I am far from home for treatment and I miss my children"
+    result = run({"text": text, "language": "en"}, Scripted(understand={"english": text, "risk": "ordinary", "action": "coping"}))
+    assert result["action"] == "reflect"
